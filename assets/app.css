@@ -1,0 +1,122 @@
+:root {
+  --blue: #2b6cb0;
+  --blue-deep: #1d4f91;
+  --sky: #e7f2ff;
+  --bg: #f4f8fd;
+  --card: #fff;
+  --ink: #1a2b3c;
+  --muted: #5c6d7e;
+  --line: #d5e4f2;
+  --ok: #0f7a4a;
+  --ok-bg: #e8f8ef;
+  --bad: #b42318;
+  --bad-bg: #fff1f0;
+  --warn: #8a5a00;
+  --warn-bg: #fff7e8;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(33, 84, 145, .08);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(circle at 100% 0, #fff 0 18%, transparent 19%),
+    linear-gradient(180deg, #e7f2ff, var(--bg) 280px);
+  color: var(--ink);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #8eb7ef;
+  outline-offset: 2px;
+}
+a { color: var(--blue-deep); }
+.app { max-width: 1080px; margin: 0 auto; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+.top {
+  display: flex; gap: 12px; align-items: center;
+  background: rgba(255,255,255,.9); border: 1px solid var(--line);
+  border-radius: 24px; padding: 12px; box-shadow: var(--shadow);
+}
+.mascot { width: 64px; height: 64px; flex: none; }
+.top h1 { font-size: 22px; margin: 0; }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.nav { display: flex; gap: 8px; overflow: auto; padding: 12px 0; }
+.nav button, .chip, .ghost, .primary, .danger {
+  border-radius: 999px; border: 1px solid var(--line); background: #fff; padding: 8px 12px; white-space: nowrap;
+}
+.nav button.active, .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+.danger { background: #fff; color: var(--bad); border-color: #f3c3bf; }
+.ghost { background: #fff; }
+.banner, .note, .card, .question {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.banner { padding: 12px 14px; margin: 10px 0; background: var(--warn-bg); color: #6b4a12; }
+.banner.quiet { background: var(--sky); color: var(--blue-deep); }
+.note { padding: 12px 14px; color: var(--muted); font-size: 14px; }
+.grid { display: grid; gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { padding: 16px; text-align: left; }
+.card b { display: block; font-size: 28px; color: var(--blue-deep); }
+.card span, .muted { color: var(--muted); font-size: 13px; }
+.card small { display: block; color: var(--muted); }
+.question { padding: 16px; }
+.meta { color: var(--muted); font-size: 13px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge { background: var(--sky); color: var(--blue-deep); border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.stem { font-size: 18px; font-weight: 700; line-height: 1.6; margin: 10px 0; }
+.options { display: grid; gap: 8px; }
+.option {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+  border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff;
+}
+.option.selected { border-color: #8eb7ef; background: #f3f8ff; }
+.option:disabled { opacity: .85; }
+.key { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sky); color: var(--blue-deep); flex: none; font-weight: 700; }
+.actions, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.result { margin-top: 12px; border-radius: 14px; padding: 12px; }
+.result.right { background: var(--ok-bg); color: var(--ok); }
+.result.wrong { background: var(--bad-bg); color: var(--bad); }
+.result.pending { background: var(--warn-bg); color: var(--warn); }
+.progress { height: 8px; background: #e6eef7; border-radius: 99px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, #7eb0ea, var(--blue)); }
+.sheet { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.sheet button.done { background: #e7f6ee; border-color: #b7e4c7; }
+.sheet button.marked { box-shadow: inset 0 -3px 0 #e0a100; }
+.sheet button.current { border-color: var(--blue); color: var(--blue); font-weight: 700; }
+.form { display: grid; gap: 10px; }
+label.field { display: grid; gap: 4px; font-size: 14px; }
+input, select { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; width: 100%; }
+.exam-shell { display: grid; gap: 12px; }
+.clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--blue-deep); }
+.bars { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; align-items: end; height: 90px; }
+.bars i { display: block; background: #8eb7ef; border-radius: 6px 6px 2px 2px; min-height: 4px; }
+.list { display: grid; gap: 8px; }
+.list button, .list .item { text-align: left; }
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 4px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(255,255,255,.96); border-top: 1px solid var(--line); z-index: 5;
+}
+.bottom-nav button { flex: 1; border: 0; background: transparent; border-radius: 12px; padding: 6px 2px; font-size: 12px; }
+.bottom-nav button.active { background: var(--sky); color: var(--blue-deep); font-weight: 700; }
+.footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 22px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: #1a2b3c; color: #fff; border-radius: 999px; padding: 8px 14px; max-width: 90vw; z-index: 6;
+}
+@media (min-width: 800px) {
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exam-shell.computer { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .exam-shell.computer .card-side { position: sticky; top: 12px; }
+  .bottom-nav { display: none; }
+  .app { padding-bottom: 32px; }
+}
+@media (max-width: 799px) {
+  .card-side { display: none; }
+  .card-side.open { display: block; }
+  .nav { display: none; }
+}

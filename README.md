@@ -1,26 +1,69 @@
-# zhixue-fire
+# 智学消防 · 中级监控刷题
 
-消防学习独立站的 GitHub Pages 初版，默认分支为 main。
+公开地址：https://2010153875qq.github.io/zhixue-fire/
 
-目录：
-- index.html：首页；含单选、多选、判断、错题记录和视频入口。
-- data/questions.json：线上实际读取的独立题库数据。
-- data/import/questions.template.json：后续批量导入模板。
-- videos/：后续 MP4 文件位置；当前为空。
+首页是消防设施操作员（中级监控）刷题站。题库来自已授权公开的练习表，发布在 `data/bank.json`。
 
-题目状态：
-- type 使用 single、multiple、judge。
-- answerStatus 使用 verified（已经核验）或 pending_review（未核验或待复核）。
-当前根目录题库收录 41 道录屏整理单选题，来自本仓库 `study/data/questions.json`，并与 `2010153875qq/zhixue/data/fire-bank.json` 核对题干、选项和录屏答案。28 道有录屏参考答案，另外 13 道答案或题干存疑（其中 1 道有录屏记录答案但题干存疑）。这些答案尚未逐题独立核验，根目录全部设为 `pending_review`，不自动判分；录屏答案保存在 `recordedAnswer`，并非正式答案。原有整理解析也需要核验。当前没有导入真实多选题、判断题和视频，不能当作完整 649 题。
+## 题量
 
-首页只对 `answerStatus: "verified"` 且答案格式有效的题目判分；缺失状态、`recorded` 或答案格式不符合题型均按待复核处理。待复核题不会自动加入错题。错题记录保存在当前浏览器的 `zhixue-fire-wrong`，旧记录不会被删除；尚未核验的题目暂不显示为错题。
+综合题库 **649** 道，不要把押题再加一次：
 
-`study/` 是独立页面，读取自己的 `study/data/questions.json`；根目录题库与 `study/` 的题库不是同一个文件，后续更新时请注意同步核对。将题目标为 `verified` 前，应逐题核对题干、选项、答案及依据；不要猜测答案。
+- 单选题库 320
+- 多选题库 114
+- 判断题库 215
+- 押题试卷 200（单选 160 + 多选 40，没有判断题）
 
-GitHub Pages：Settings → Pages → Deploy from a branch → main → / (root)。
-发布后地址：https://2010153875qq.github.io/zhixue-fire/
+页面上的 849 是两条入口的条目数，不是 849 道互不重复的新题。
 
-与综合站 2010153875qq/zhixue 互链时，在综合站首页加入：
-<a href="https://2010153875qq.github.io/zhixue-fire/">消防独立题库</a>
-本仓库首页底部已加入返回综合站的相对链接。
+押题和综合题库的关系，以 `data/bank-summary.json` 为准：
 
+- 题型、题干、选项原文完全相同：77 道。掌握量记在同一道题上。
+- 题干原文相同、选项有差异：13 道。其中 9 道只差标点或温度符号，掌握量合并；另外 4 道用字或选项数量不同，分开统计，并在题目下写明差异。其中 `predict-139` 对应的综合题多一个选项 F。
+- 另有 22 道去掉空白、换行和标点后与综合题库相同，掌握量合并。
+- 还有 3 道题干高度相近但用字不同（例如「氯气 / 氩气」「宣 / 宜」），分开统计并注明。
+- 按「原文完全相同 + 题干相同但选项不同」计算，押题独有 110 道。
+
+待核实 0 道。没有解析的 11 道（单选 4、判断 4、押题 3）显示「暂无解析」，没有补写解析。
+
+## 记录放在哪里
+
+做题、收藏、错题、计划和统计都在当前浏览器的 `localStorage`，键名 `zhixue-fire-app-v1`。没有账号，不会自动同步到 iPhone、iPad 和电脑。换设备前请在「数据」页导出，再在另一台设备导入。
+
+第一次打开新版本时，会把旧键原样复制到 `zhixue-fire-legacy-backup`，不会删除这些旧数据：
+
+- `zhixue-fire-wrong`
+- `fire-study-v2-progress`、`fire-study-v2-imported`
+- `fire-exam-wrong-v1`、`fire-exam-wrong-progress-v1`、`fire-exam-wrong-rule-v1`
+- `fire-exam-session-v1`、`fire-exam-history-v1`、`fire-exam-analysis-visibility-v1`
+- `fire-exam-study-center-v1`
+
+能按题干对上的旧错题会带进新题库。旧编号 `XA-S-036` 的题干和新题库差得比较大，没有自动归到别的题上。
+
+`study/` 仍是原来的 41 道录屏整理题。根目录 `data/questions.json` 也还留着这份旧题，首页不再用它判分。
+
+## 手机上怎么看、怎么改题
+
+1. 用 Safari 打开上面的公开地址。下拉可刷新。添加到主屏幕只是快捷方式，记录仍在这个 Safari 里。
+2. 公开题库改 `data/bank.json`。用 Safari 登录 GitHub，提交到 `main`，等 GitHub Pages 部署后再刷新。题目编号不要改。
+3. 「数据」页可以把 JSON 只导入这台手机。这不会更新公开网站。
+4. github.io 在中国大陆可能访问不稳。本站没有国内 CDN。
+
+## 计时、断网和更新
+
+限时训练和考试按实际时间计算。退出、切换、锁屏或重新打开后，到了截止时间会自动交卷。不限时没有倒计时。学习时长只算页面真正打开的时间，后台和锁屏不加。
+
+考试进行中如果发现网站有新版本，只提示，不强制刷新。
+
+第一次打开需要网络。之后断网，已缓存的题目、练习和记录仍可使用。检查新版本需要网络。朗读用手机自己的语音。
+
+iPhone 浏览器不能保证每天提醒。本站没有服务器，锁屏后不会响铃。
+
+没有每天自动巡检。有核对过的新题再改文件；没有新题就不要改题干、答案或解析，也不要编造题目。
+
+## 机考模拟参考
+
+查阅日期：2026-12-02。页面里写了来源。那是培训网站对鉴定公告和考场规则的转述，不是鉴定站原文。本页只是模拟练习，规则以当地鉴定站公告为准。
+
+## 发布
+
+GitHub Pages：Settings → Pages → Deploy from a branch → `main` → `/ (root)`。合并到 `main` 之后，公开地址才会更新。

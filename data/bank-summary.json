@@ -1,0 +1,152 @@
+{
+  "release": "20261202-1",
+  "sourceNote": "由用户提供并授权公开的题库工作簿导入。题目、选项、答案和解析均来自原表，没有增补。",
+  "counts": {
+    "single": 320,
+    "multiple": 114,
+    "judge": 215,
+    "comprehensive": 649,
+    "predict": 200,
+    "predictSingle": 160,
+    "predictMultiple": 40,
+    "predictJudge": 0,
+    "entries": 849,
+    "exactRaw": 77,
+    "cosmetic": 9,
+    "normalized": 22,
+    "near": 7,
+    "stemIdenticalOptionDiff": 13,
+    "predictOnlyStrict": 110,
+    "pending": 0,
+    "noExplanation": 11,
+    "noExplanationBySource": {
+      "单选题库": 4,
+      "判断题库": 4,
+      "押题试卷": 3
+    }
+  },
+  "noExplanationIds": [
+    "single-182",
+    "single-230",
+    "single-239",
+    "single-298",
+    "judge-8",
+    "judge-81",
+    "judge-109",
+    "judge-122",
+    "predict-2",
+    "predict-90",
+    "predict-96"
+  ],
+  "pendingIds": [],
+  "nearPairs": [
+    {
+      "predict": "predict-15",
+      "bank": "single-183",
+      "stemScore": 1.0,
+      "optionScore": 0.9828,
+      "note": "题干原文相同。选项A：押题「环境温度在为4°C-70°C之间的场所」，综合题库「环境温度在为4℃-70℃之间的场所」；选项B：押题「环境温度低于4°C或高于70°C的场所」，综合题库「环境温度低于4℃或高于70℃的场所」；选项D：押题「严重危险级I1级的场所」，综合题库「严重危险级II级的场所」。答案字母相同：A。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-53",
+      "bank": "single-61",
+      "stemScore": 1.0,
+      "optionScore": 0.9412,
+      "note": "题干原文相同。选项C：押题「半」，综合题库「半年」。答案字母相同：C。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-109",
+      "bank": "multi-39",
+      "stemScore": 1.0,
+      "optionScore": 0.9943,
+      "note": "题干原文相同。选项C：押题「使用二氧化碳灭火器灭火时，手一定要握在喷筒木柄处，接触喷筒或金属管要戴防护手套，应避免触碰喇叭简…」，综合题库「使用二氧化碳灭火器灭火时，手一定要握在喷筒木柄处，接触喷筒或金属管要戴防护手套，应避免触碰喇叭筒…」。答案字母相同：A、B、C、D、E。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-139",
+      "bank": "multi-67",
+      "stemScore": 1.0,
+      "optionScore": 0.8831,
+      "note": "题干原文相同。综合题库多出选项F：「查找文件或文件夹」。答案字母不同：押题 A、B、C、D、E，综合题库 A、B、C、D、E、F。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-25",
+      "bank": "single-262",
+      "stemScore": 0.9908,
+      "optionScore": 1.0,
+      "note": "题干高度相近，但原文不完全相同。题干差异：综合题库多出「）」；综合题库多出「的」。选项原文没有逐字差异。答案字母相同：A。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-69",
+      "bank": "single-225",
+      "stemScore": 0.9722,
+      "optionScore": 1.0,
+      "note": "题干高度相近，但原文不完全相同。题干差异：押题「宣」与综合题库「宜」不同。选项原文没有逐字差异。答案字母相同：B。两题分开作答、分开统计，只在页面注明近似关系。"
+    },
+    {
+      "predict": "predict-96",
+      "bank": "single-230",
+      "stemScore": 0.9744,
+      "optionScore": 1.0,
+      "note": "题干高度相近，但原文不完全相同。题干差异：押题「氯」与综合题库「氩」不同；综合题库多出「。」。选项原文没有逐字差异。答案字母相同：A。两题分开作答、分开统计，只在页面注明近似关系。"
+    }
+  ],
+  "legacyMap": {
+    "XA-S-001": "single-1",
+    "XA-S-002": "single-2",
+    "XA-S-003": "single-3",
+    "XA-S-004": "single-4",
+    "XA-S-005": "single-5",
+    "XA-S-006": "single-6",
+    "XA-S-007": "single-7",
+    "XA-S-008": "single-8",
+    "XA-S-009": "single-9",
+    "XA-S-010": "single-10",
+    "XA-S-011": "single-11",
+    "XA-S-012": "single-12",
+    "XA-S-013": "single-13",
+    "XA-S-014": "single-14",
+    "XA-S-015": "single-15",
+    "XA-S-016": "single-16",
+    "XA-S-017": "single-17",
+    "XA-S-018": "single-18",
+    "XA-S-019": "single-19",
+    "XA-S-020": "single-20",
+    "XA-S-021": "single-21",
+    "XA-S-022": "single-22",
+    "XA-S-023": "single-23",
+    "XA-S-024": "single-24",
+    "XA-S-025": "single-25",
+    "XA-S-026": "single-26",
+    "XA-S-027": "single-27",
+    "XA-S-028": "single-28",
+    "XA-S-029": "single-29",
+    "XA-S-030": "single-30",
+    "XA-S-031": "single-31",
+    "XA-S-032": "single-32",
+    "XA-S-033": "single-33",
+    "XA-S-034": "single-34",
+    "XA-S-035": "single-35",
+    "XA-S-037": "single-37",
+    "XA-S-038": "single-38",
+    "XA-S-039": "single-39",
+    "XA-S-040": "single-40",
+    "XA-S-041": "single-41"
+  },
+  "legacyUnmapped": [
+    {
+      "id": "XA-S-036",
+      "score": 0.7273,
+      "oldStem": "机械层是一般控制在（ ）之间。",
+      "closestId": "single-36",
+      "closestStem": "机房湿度一般控制在（   ）之间。",
+      "reason": "旧题干与新题库差异较大，未自动对应，避免把错题记到另一道题上。"
+    }
+  ],
+  "rules": {
+    "comprehensive": "综合题库只含单选题库、多选题库、判断题库，不把押题再加一次。",
+    "exact": "题型、题干、选项原文完全相同的押题，与综合题库共用 canonical，掌握量只算一道。",
+    "normalized": "去掉空白、标点、换行和温度符号后一致、且答案字母相同的押题，也共用 canonical。",
+    "cosmetic": "题干原文相同、选项只差标点或符号的押题，与综合题库共用 canonical。",
+    "near": "题干相同或高度相近、但选项用字或数量不同的题分开统计，并在题目上写明差异。"
+  }
+}

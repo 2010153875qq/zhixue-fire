@@ -173,7 +173,8 @@ button.card { width: 100%; }
 .tone-amber .entry-mark { background: #fff1d6; color: #8a5a00; }
 .tone-blue .entry-mark { background: var(--sky); color: var(--blue-deep); }
 .tone-ink .entry-mark { background: #f3ece7; color: #5c514b; }
-.question { padding: 18px 16px 16px; }
+.question { padding: 18px 16px 16px; touch-action: pan-y; overscroll-behavior-x: none; }
+.question.is-swiping { user-select: none; }
 .practice-top, .exam-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .meta { color: var(--muted); font-size: 13px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .badge { background: var(--sky); color: var(--blue-deep); border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 700; }

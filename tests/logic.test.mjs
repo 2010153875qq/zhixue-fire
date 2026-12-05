@@ -140,7 +140,7 @@ test("site release markers stay in sync", () => {
   assert.ok(meta);
   assert.match(sw, new RegExp(`const CACHE = "zhixue-fire-${meta[1]}"`));
   assert.match(app, new RegExp(`const RELEASE = "${meta[1]}"`));
-  assert.equal(meta[1], "20261205-1");
+  assert.equal(meta[1], "20261205-2");
 });
 
 test("paper score marks blanks separately", () => {

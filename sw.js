@@ -1,4 +1,4 @@
-const CACHE = "zhixue-fire-20261205-1";
+const CACHE = "zhixue-fire-20261205-2";
 const ASSETS = [
   "./",
   "./index.html",

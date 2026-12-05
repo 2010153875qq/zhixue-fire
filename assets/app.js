@@ -5,7 +5,7 @@ import {
   submissionStatus
 } from "./logic.js";
 
-const RELEASE = "20261205-1";
+const RELEASE = "20261205-2";
 const app = document.querySelector("#app");
 let bank = null;
 let state = null;
@@ -453,6 +453,145 @@ function render() {
   app.innerHTML = (pages[route] || home)();
   const clock = document.querySelector("#clock");
   if (clock && state.paper?.deadline && !state.paper.submittedAt) clock.textContent = "剩余 " + formatClock(Math.max(0, state.paper.deadline - Date.now()) / 1000);
+  armSwipe();
+}
+
+const SWIPE_LOCK = 16;
+const SWIPE_RATIO = 1.5;
+const SWIPE_COMMIT = 60;
+const SWIPE_EDGE = 28;
+let gesture = null;
+
+function reduceMotion() {
+  return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+function swipeContext() {
+  if (route === "practice" && state?.practice?.ids?.length) return { index: state.practice.index, last: state.practice.ids.length - 1 };
+  if (route === "take" && state?.paper && !state.paper.submittedAt && state.paper.ids?.length) return { index: state.paper.index, last: state.paper.ids.length - 1 };
+  return null;
+}
+
+function moveQuestion(dir) {
+  const ctx = swipeContext();
+  const step = Number(dir);
+  if (!ctx || (step !== 1 && step !== -1)) return false;
+  const next = ctx.index + step;
+  if (next < 0 || next > ctx.last) return false;
+  if (route === "practice") state.practice.index = next;
+  else state.paper.index = next;
+  save();
+  render();
+  return true;
+}
+
+function questionCard() {
+  return document.querySelector("article.question");
+}
+
+function slideIn(dir) {
+  if (reduceMotion()) return;
+  const card = questionCard();
+  if (!card) return;
+  card.animate(
+    [
+      { transform: `translateX(${dir > 0 ? 28 : -28}px)`, opacity: 0.72 },
+      { transform: "translateX(0)", opacity: 1 }
+    ],
+    { duration: 220, easing: "ease-out" }
+  );
+}
+
+function springBack(fromX) {
+  if (!fromX || reduceMotion()) return;
+  const card = questionCard();
+  if (!card) return;
+  card.animate(
+    [{ transform: `translateX(${fromX}px)` }, { transform: "translateX(0)" }],
+    { duration: 180, easing: "ease-out" }
+  );
+}
+
+function clearPull() {
+  if (!gesture?.card) return;
+  gesture.card.classList.remove("is-swiping");
+  gesture.card.style.transform = "";
+}
+
+function onSwipeStart(event) {
+  gesture = null;
+  if (event.touches.length !== 1 || !swipeContext()) return;
+  const target = event.target;
+  if (!(target instanceof Element) || target.closest("button, a, input, select, textarea, label")) return;
+  const card = target.closest("article.question");
+  if (!card) return;
+  const touch = event.touches[0];
+  if (touch.clientX < SWIPE_EDGE || touch.clientX > window.innerWidth - SWIPE_EDGE) return;
+  gesture = { x: touch.clientX, y: touch.clientY, dx: 0, dy: 0, locked: "", pulled: 0, card };
+}
+
+function onSwipeMove(event) {
+  if (!gesture) return;
+  if (event.touches.length !== 1) {
+    clearPull();
+    gesture = null;
+    return;
+  }
+  const touch = event.touches[0];
+  gesture.dx = touch.clientX - gesture.x;
+  gesture.dy = touch.clientY - gesture.y;
+  const ax = Math.abs(gesture.dx);
+  const ay = Math.abs(gesture.dy);
+  if (!gesture.locked) {
+    if (ax < SWIPE_LOCK && ay < SWIPE_LOCK) return;
+    gesture.locked = ax > ay * SWIPE_RATIO ? "h" : "v";
+  }
+  if (gesture.locked !== "h") return;
+  if (event.cancelable) event.preventDefault();
+  const ctx = swipeContext();
+  if (!ctx || reduceMotion()) return;
+  const dir = gesture.dx < 0 ? 1 : -1;
+  const edge = (dir > 0 && ctx.index >= ctx.last) || (dir < 0 && ctx.index <= 0);
+  const limit = edge ? 16 : 42;
+  const x = Math.max(-limit, Math.min(limit, gesture.dx * (edge ? 0.22 : 0.42)));
+  gesture.card.classList.add("is-swiping");
+  gesture.card.style.transform = `translateX(${x}px)`;
+  gesture.pulled = x;
+}
+
+function finishSwipe() {
+  if (!gesture) return;
+  const { dx, dy, locked, pulled } = gesture;
+  const horizontal = locked === "h" && Math.abs(dx) >= SWIPE_COMMIT && Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO;
+  clearPull();
+  gesture = null;
+  if (!horizontal) {
+    springBack(pulled);
+    return;
+  }
+  const dir = dx < 0 ? 1 : -1;
+  if (!moveQuestion(dir)) {
+    springBack(dir > 0 ? -16 : 16);
+    return;
+  }
+  slideIn(dir);
+}
+
+function cancelSwipe() {
+  if (!gesture) return;
+  const pulled = gesture.pulled;
+  clearPull();
+  gesture = null;
+  springBack(pulled);
+}
+
+function armSwipe() {
+  const card = swipeContext() ? questionCard() : null;
+  if (!card) return;
+  card.addEventListener("touchstart", onSwipeStart, { passive: true });
+  card.addEventListener("touchmove", onSwipeMove, { passive: false });
+  card.addEventListener("touchend", finishSwipe);
+  card.addEventListener("touchcancel", cancelSwipe);
 }
 
 function startPractice(label = "日常练习") {
@@ -643,10 +782,7 @@ function onClick(event) {
     delete state.practice.picks[question.id];
     save(); render(); return;
   }
-  if (act === "step") {
-    state.practice.index = Math.max(0, Math.min(state.practice.ids.length - 1, state.practice.index + Number(node.dataset.dir)));
-    save(); render(); return;
-  }
+  if (act === "step") { moveQuestion(Number(node.dataset.dir)); return; }
   if (act === "goto") { state.practice.index = Number(node.dataset.index); save(); render(); return; }
   if (act === "jump") {
     const value = Number(document.querySelector("#jump")?.value);
@@ -663,10 +799,7 @@ function onClick(event) {
   }
   if (act === "speak") { speak(); return; }
   if (act === "start-paper") { startPaper(node.dataset.kind); return; }
-  if (act === "paper-step") {
-    state.paper.index = Math.max(0, Math.min(state.paper.ids.length - 1, state.paper.index + Number(node.dataset.dir)));
-    save(); render(); return;
-  }
+  if (act === "paper-step") { moveQuestion(Number(node.dataset.dir)); return; }
   if (act === "paper-goto") { state.paper.index = Number(node.dataset.index); cardOpen = false; save(); render(); return; }
   if (act === "mark") {
     const id = currentQuestion().id;

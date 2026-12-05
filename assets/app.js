@@ -5,7 +5,7 @@ import {
   submissionStatus
 } from "./logic.js";
 
-const RELEASE = "20261205-4";
+const RELEASE = "20261205-5";
 const app = document.querySelector("#app");
 let bank = null;
 let state = null;
@@ -129,11 +129,13 @@ function shell(content) {
   const live = paper ? `<div class="banner quiet">有未交卷的${paper.kind === "train" ? "模拟训练" : "模拟考试"}。${paper.deadline ? "限时按实际时间继续走，离开页面也会扣时。" : "这次不限时。"} <button class="primary" type="button" data-go="take">继续答题</button></div>` : "";
   const local = usingLocalBank ? `<div class="banner">当前用的是这台浏览器导入的题库，不是公开网页上的题库。</div>` : "";
   const bottom = bottomCurrent();
-  return `<header class="top"><div class="brand"><img class="mascot" src="assets/mascot.svg" alt="蓝白学习助手小澜"><div><h1>智学消防</h1><p>中级监控刷题 · 小澜陪你练</p></div></div>
+  return `<header class="top"><div class="brand"><img class="mascot" src="assets/mascot.svg" alt="小政"><div><h1>智学消防</h1><p>中级监控刷题 · 小政陪你刷题</p></div></div>
+    ${textSizeControl("text-size-bar")}
     <nav class="nav" aria-label="页面">${[
       ["home", "首页"], ["practice", "练习"], ["train", "训练"], ["exam", "考试"], ["wrong", "错题"],
       ["fav", "收藏"], ["search", "搜题"], ["stats", "统计"], ["records", "记录"], ["plan", "计划"], ["data", "数据"]
     ].map(([id, label]) => navButton(id, label)).join("")}</nav></header>
+    ${route === "practice" || route === "take" ? "" : textSizeControl("text-size-float")}
     ${version}${local}${route === "take" ? "" : live}${content}
     <footer class="footer">学习记录只在当前浏览器，不会自动同步到其他设备。<br>
     平板和手机可以在浏览器菜单里选择「安装应用」或「添加到主屏幕」。<br>
@@ -179,7 +181,7 @@ function home() {
     entryButton({ go: "search", title: "搜题", text: "题干或选项", tone: "blue", mark: "搜" }),
     entryButton({ go: "stats", title: "统计", text: "正确率、掌握和时长", tone: "green", mark: "统" })
   ].join("");
-  return shell(`<section class="hero"><div class="hero-head"><div><p class="eyebrow">今天也练一点</p><h2>小澜陪你刷题</h2></div><img class="mascot mascot-live" src="assets/mascot.svg" alt=""></div><p class="hero-lead">综合题库 ${c.comprehensive} 道。单选 ${c.single}、多选 ${c.multiple}、判断 ${c.judge}。押题试卷另有 ${c.predict} 道，不要把两边加在一起当成 ${c.entries} 道全新题。</p><div class="stat-row"><article class="stat-chip"><b>${answers}</b><span>今日作答</span><small>目标 ${state.plan.questions} 题</small></article><article class="stat-chip"><b>${accuracy == null ? "—" : accuracy + "%"}</b><span>今日答对率</span><small>答对 ${knownCorrect == null ? "—" : knownCorrect} 次</small></article><article class="stat-chip"><b>${minutes}</b><span>学习分钟</span><small>目标 ${state.plan.minutes} 分钟</small></article><article class="stat-chip"><b>${planPct}%</b><span>今日计划</span><small>${answers} / ${state.plan.questions} 题</small></article></div><div class="progress-block"><div class="progress-label"><span>今日题量</span><strong>${answers} / ${state.plan.questions}</strong></div><div class="progress" role="progressbar" aria-valuenow="${planPct}" aria-valuemin="0" aria-valuemax="100" aria-label="今日计划进度"><span style="width:${planPct}%"></span></div></div><p class="muted">今日已答 ${answers} / ${state.plan.questions} 次 · 页面学习 ${minutes} / ${state.plan.minutes} 分钟</p><div class="actions">${practice ? '<button class="primary" type="button" data-go="practice">继续练习</button>' : '<button class="primary" type="button" data-go="practice">开始练习</button>'}<button class="ghost" type="button" data-go="train">模拟训练</button><button class="ghost" type="button" data-go="exam">模拟考试</button></div></section>
+  return shell(`<section class="hero"><div class="hero-head"><div><p class="eyebrow">今天也练一点</p><h2>小政陪你刷题</h2></div><img class="mascot mascot-live" src="assets/mascot.svg" alt=""></div><p class="hero-lead">综合题库 ${c.comprehensive} 道。单选 ${c.single}、多选 ${c.multiple}、判断 ${c.judge}。押题试卷另有 ${c.predict} 道，不要把两边加在一起当成 ${c.entries} 道全新题。</p><div class="stat-row"><article class="stat-chip"><b>${answers}</b><span>今日作答</span><small>目标 ${state.plan.questions} 题</small></article><article class="stat-chip"><b>${accuracy == null ? "—" : accuracy + "%"}</b><span>今日答对率</span><small>答对 ${knownCorrect == null ? "—" : knownCorrect} 次</small></article><article class="stat-chip"><b>${minutes}</b><span>学习分钟</span><small>目标 ${state.plan.minutes} 分钟</small></article><article class="stat-chip"><b>${planPct}%</b><span>今日计划</span><small>${answers} / ${state.plan.questions} 题</small></article></div><div class="progress-block"><div class="progress-label"><span>今日题量</span><strong>${answers} / ${state.plan.questions}</strong></div><div class="progress" role="progressbar" aria-valuenow="${planPct}" aria-valuemin="0" aria-valuemax="100" aria-label="今日计划进度"><span style="width:${planPct}%"></span></div></div><p class="muted">今日已答 ${answers} / ${state.plan.questions} 次 · 页面学习 ${minutes} / ${state.plan.minutes} 分钟</p><div class="actions">${practice ? '<button class="primary" type="button" data-go="practice">继续练习</button>' : '<button class="primary" type="button" data-go="practice">开始练习</button>'}<button class="ghost" type="button" data-go="train">模拟训练</button><button class="ghost" type="button" data-go="exam">模拟考试</button></div></section>
     <h3 class="section-title">题库</h3><div class="entry-grid banks">${banks}</div>
     <h3 class="section-title">练习</h3><div class="entry-grid modes">${modes}</div>
     <section class="note"><strong>重复关系</strong><p>押题与综合题库原文完全相同 ${c.exactRaw} 道。题干原文相同、选项有差异 ${c.stemIdenticalOptionDiff} 道（其中只差标点或温度符号的 ${c.cosmetic} 道合并掌握量，用字或选项数量不同的分开统计）。另有 ${c.normalized} 道去掉空白和标点后相同。按「完全相同 + 题干相同但选项不同」计算，押题独有 ${c.predictOnlyStrict} 道。待核实 ${c.pending} 道。无解析 ${c.noExplanation} 道，页面写「暂无解析」。</p></section>`);
@@ -197,7 +199,41 @@ function more() {
     entryButton({ go: "records", title: "做题记录", text: "训练、考试和日常练习", tone: "ink", mark: "录" }),
     entryButton({ go: "data", title: "数据与更新", text: "导入导出，只存在本机", tone: "ink", mark: "数" })
   ].join("");
-  return shell(`<h2 class="section-title">更多</h2><div class="entry-grid">${items}</div>`);
+  return shell(`<h2 class="section-title">更多</h2><section class="card text-size-card"><h2>文字大小</h2><p class="muted">题干、选项和解析会一起变。刷题、模拟训练、模拟考试和模拟机考都用这个大小。</p>${textSizeControl()}</section><div class="entry-grid">${items}</div>`);
+}
+
+const TEXT_SIZE_KEY = "zhixue-fire-text-size";
+const TEXT_SIZES = [["sm", "小"], ["md", "中"], ["lg", "大"]];
+let textSize = "md";
+
+function loadTextSize() {
+  try {
+    const value = localStorage.getItem(TEXT_SIZE_KEY);
+    textSize = TEXT_SIZES.some(([id]) => id === value) ? value : "md";
+  } catch (error) {
+    textSize = "md";
+  }
+  document.documentElement.dataset.textSize = textSize;
+}
+
+function setTextSize(value) {
+  if (!TEXT_SIZES.some(([id]) => id === value)) return;
+  textSize = value;
+  document.documentElement.dataset.textSize = textSize;
+  try { localStorage.setItem(TEXT_SIZE_KEY, textSize); } catch (error) { /* 记不住时仍先用这一次的大小 */ }
+  document.querySelectorAll(".text-size button").forEach(button => {
+    const on = button.dataset.value === textSize;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function textSizeControl(extra = "") {
+  return `<div class="text-size ${extra}" role="group" aria-label="文字大小">${TEXT_SIZES.map(([id, label]) => `<button type="button" data-act="text-size" data-value="${id}" class="${textSize === id ? "active" : ""}" aria-pressed="${textSize === id ? "true" : "false"}">${label}</button>`).join("")}</div>`;
+}
+
+function readSizeRow() {
+  return `<div class="read-size"><span>文字大小</span>${textSizeControl()}</div>`;
 }
 
 function setupPractice() {
@@ -255,7 +291,7 @@ function practicePage() {
   const starred = !!state.favorites[question.id];
   const width = Math.round((session.index + 1) / session.ids.length * 100);
   const sheet = session.ids.length > 60 ? "" : `<div class="sheet" aria-label="题目序号">${session.ids.map((id, index) => `<button type="button" data-act="goto" data-index="${index}" class="${index === session.index ? "current" : ""} ${session.revealed[id] ? "done" : ""}">${index + 1}</button>`).join("")}</div>`;
-  return shell(`<article class="question practice-card"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><div class="progress-block"><div class="progress-label"><span>练习进度</span><strong>${session.index + 1} / ${session.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${session.index + 1}" aria-valuemin="1" aria-valuemax="${session.ids.length}" aria-label="练习进度"><span style="width:${width}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点查看答案。" : "点一下选项，马上看对错和解析。"}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${revealed ? '<button class="primary" type="button" data-act="step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="retry">再答一次</button>' : question.type === "multiple" ? '<button class="primary" type="button" data-act="confirm">查看答案</button>' : ""}<button class="ghost" type="button" data-act="speak">朗读</button></div>${answerBox(question, status, picked, session.praise?.[question.id])}</article>
+  return shell(`<article class="question practice-card"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><div class="progress-block"><div class="progress-label"><span>练习进度</span><strong>${session.index + 1} / ${session.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${session.index + 1}" aria-valuemin="1" aria-valuemax="${session.ids.length}" aria-label="练习进度"><span style="width:${width}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}${readSizeRow()}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点查看答案。" : "点一下选项，马上看对错和解析。"}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${revealed ? '<button class="primary" type="button" data-act="step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="retry">再答一次</button>' : question.type === "multiple" ? '<button class="primary" type="button" data-act="confirm">查看答案</button>' : ""}<button class="ghost" type="button" data-act="speak">朗读</button></div>${answerBox(question, status, picked, session.praise?.[question.id])}</article>
     <div class="qnav"><button class="ghost" type="button" data-act="step" data-dir="-1">上一题</button><label class="field">跳到<input id="jump" inputmode="numeric" value="${session.index + 1}"></label><button class="ghost" type="button" data-act="jump">跳题</button><button class="ghost" type="button" data-act="step" data-dir="1">下一题</button></div>
     ${sheet}<div class="actions"><button class="ghost" type="button" data-act="reset-practice">换一套题</button></div>`);
 }
@@ -305,7 +341,7 @@ function takePage() {
   const hint = training
     ? (question.type === "multiple" ? "多选选完后点查看答案。滑到别的题时，已选的答案也会先展开解析。" : "点一下选项，马上看对错和解析。")
     : "考试中不显示答案和解析。限时到点会自动交卷。";
-  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question ${training ? "practice-card" : ""}"><div class="exam-top"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><button class="icon-btn flag-btn ${marked ? "on" : ""}" type="button" data-act="mark" aria-pressed="${marked ? "true" : "false"}"><span aria-hidden="true">⚑</span>${marked ? "取消标记" : "标记"}</button></div><div class="progress-block"><div class="progress-label"><span>答题进度</span><strong>已答 ${answered} / ${paper.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${paper.ids.length}" aria-label="已答进度"><span style="width:${Math.round(answered / paper.ids.length * 100)}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p><p class="muted">${hint}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${multiConfirm}<button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div>${answerBox(question, status, picked, paper.praise?.[question.id])}</article>${sheet}</div>`);
+  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question ${training ? "practice-card" : ""}"><div class="exam-top"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><button class="icon-btn flag-btn ${marked ? "on" : ""}" type="button" data-act="mark" aria-pressed="${marked ? "true" : "false"}"><span aria-hidden="true">⚑</span>${marked ? "取消标记" : "标记"}</button></div><div class="progress-block"><div class="progress-label"><span>答题进度</span><strong>已答 ${answered} / ${paper.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${paper.ids.length}" aria-label="已答进度"><span style="width:${Math.round(answered / paper.ids.length * 100)}%"></span></div></div>${readSizeRow()}<h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p><p class="muted">${hint}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${multiConfirm}<button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div>${answerBox(question, status, picked, paper.praise?.[question.id])}</article>${sheet}</div>`);
 }
 
 function resultPage() {
@@ -857,6 +893,7 @@ function onClick(event) {
     return;
   }
   const act = node.dataset.act;
+  if (act === "text-size") { setTextSize(node.dataset.value); return; }
   if (act === "draft") { readDraftInputs(); draft[node.dataset.key] = node.dataset.value; render(); return; }
   if (act === "start-practice") { startPractice(); return; }
   if (act === "reset-practice") {
@@ -1043,6 +1080,7 @@ async function boot() {
   state.records ||= [];
   state.stats ||= emptyState().stats;
   if (bank && state.paper && paperExpired(state.paper)) finishPaper("timeout");
+  loadTextSize();
   app.addEventListener("click", onClick);
   app.addEventListener("change", onChange);
   app.addEventListener("submit", onSubmit);

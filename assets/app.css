@@ -19,7 +19,23 @@
   --radius: 24px;
   --shadow: 0 14px 34px rgba(90, 50, 30, .07);
   --tap: 48px;
+  --stem-size: 1.28rem;
+  --option-size: 17px;
+  --result-size: 16px;
+  --note-size: 14.5px;
   color-scheme: light;
+}
+html[data-text-size="sm"] {
+  --stem-size: 1.08rem;
+  --option-size: 15px;
+  --result-size: 14.5px;
+  --note-size: 13px;
+}
+html[data-text-size="lg"] {
+  --stem-size: 1.62rem;
+  --option-size: 21px;
+  --result-size: 19px;
+  --note-size: 16.5px;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
@@ -182,7 +198,7 @@ button.card { width: 100%; }
 .progress-block { margin: 12px 0 4px; }
 .progress-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .progress-label strong { color: var(--ink); font-size: 15px; }
-.stem { font-size: 1.28rem; font-weight: 700; line-height: 1.65; margin: 12px 0; color: #1c1917; letter-spacing: -.02em; }
+.stem { font-size: var(--stem-size); font-weight: 700; line-height: 1.65; margin: 12px 0; color: #1c1917; letter-spacing: -.02em; }
 .progress { height: 12px; background: #efe4da; border-radius: 99px; overflow: hidden; }
 .progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8eb7ef, var(--blue) 72%, var(--coral)); }
 .options { display: grid; gap: 10px; }
@@ -197,7 +213,7 @@ button.option {
   padding: 14px 14px;
   min-height: 60px;
   background: #fff;
-  font-size: 17px;
+  font-size: var(--option-size);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -225,8 +241,31 @@ button.option.incorrect .key { background: var(--bad); color: #fff; }
 .qnav .field input { width: 92px; flex: none; }
 .qnav .ghost { flex: 1 1 96px; }
 .practice-card .actions .primary { flex: 1 1 180px; }
-.result { margin-top: 14px; border-radius: 18px; padding: 14px 14px; line-height: 1.7; }
-.praise-line { margin: 0 0 6px; font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
+.result { margin-top: 14px; border-radius: 18px; padding: 14px 14px; line-height: 1.7; font-size: var(--result-size); }
+.question .muted { font-size: var(--note-size); }
+.praise-line { margin: 0 0 6px; font-size: calc(var(--result-size) + 1px); font-weight: 800; letter-spacing: -.02em; }
+.text-size { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: #fff; flex: none; }
+.text-size button { min-width: 44px; min-height: 40px; border: 0; border-radius: 999px; background: transparent; padding: 4px 8px; font-weight: 800; color: var(--muted); }
+.text-size button.active { background: var(--blue); color: #fff; }
+.text-size-card .text-size { margin-top: 8px; }
+.read-size { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 4px; }
+.read-size > span { color: var(--muted); font-size: 13px; font-weight: 700; }
+.text-size-float { display: none; }
+@media (max-width: 1199px) {
+  .text-size-bar { display: none; }
+  .text-size-float {
+    display: flex;
+    position: fixed;
+    z-index: 6;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 22px rgba(80, 40, 20, .14);
+  }
+}
+body[data-tone="formal"] .text-size,
+body[data-tone="formal"] .text-size button,
+body[data-tone="formal"] .read-size { border-radius: 10px; }
+body[data-tone="formal"] .text-size-float { box-shadow: none; }
 .result p { margin: 6px 0 0; }
 .result.right { background: var(--ok-bg); color: #0c5c38; }
 .result.wrong { background: var(--bad-bg); color: #8f1d16; }
@@ -339,7 +378,9 @@ input[type="checkbox"], input[type="file"] { width: auto; min-height: 0; }
   .hero h2 { font-size: 34px; }
   .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stem { font-size: 1.4rem; }
+  :root { --stem-size: 1.42rem; --option-size: 18px; --result-size: 17px; --note-size: 15px; }
+  html[data-text-size="sm"] { --stem-size: 1.16rem; --option-size: 16px; --result-size: 15px; --note-size: 13.5px; }
+  html[data-text-size="lg"] { --stem-size: 1.85rem; --option-size: 23px; --result-size: 20.5px; --note-size: 17.5px; }
   .question { padding: 22px 22px 18px; }
 }
 @media (min-width: 900px) {

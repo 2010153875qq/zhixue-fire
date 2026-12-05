@@ -5,7 +5,7 @@ import {
   submissionStatus
 } from "./logic.js";
 
-const RELEASE = "20261205-3";
+const RELEASE = "20261205-4";
 const app = document.querySelector("#app");
 let bank = null;
 let state = null;
@@ -666,9 +666,9 @@ const PRAISE_RIGHT = [
   "这题难不倒你"
 ];
 const PRAISE_WRONG = [
-  "再接再厉，不用气馈",
-  "没关系，再接再厉，不用气馈",
-  "这题先记下，不用气馈",
+  "再接再厉，不用气馁",
+  "没关系，再接再厉，不用气馁",
+  "这题先记下，不用气馁",
   "看完解析就好，再接再厉"
 ];
 const praiseCursor = { right: 0, wrong: 0 };

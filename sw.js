@@ -1,11 +1,16 @@
-const CACHE = "zhixue-fire-20261202-1";
+const CACHE = "zhixue-fire-20261205-1";
 const ASSETS = [
   "./",
   "./index.html",
+  "./manifest.webmanifest",
   "./assets/app.css",
   "./assets/app.js",
   "./assets/logic.js",
   "./assets/mascot.svg",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-512.png",
+  "./assets/apple-touch-icon.png",
   "./data/bank.json"
 ];
 

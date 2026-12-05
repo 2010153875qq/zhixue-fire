@@ -5,7 +5,7 @@ import {
   submissionStatus
 } from "./logic.js";
 
-const RELEASE = "20261202-1";
+const RELEASE = "20261205-1";
 const app = document.querySelector("#app");
 let bank = null;
 let state = null;
@@ -25,6 +25,7 @@ let favSource = "";
 let searchQuery = "";
 let draft = { scope: "all", count: "50", countCustom: "30", minutes: "60", minutesCustom: "45", computer: false, order: "seq" };
 let lastTick = Date.now();
+let saveClock = 0;
 let toastTimer = 0;
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -98,8 +99,27 @@ function parseRoute() {
   if (route === "question") focusId = decodeURIComponent(arg || "");
 }
 
-function navButton(id, label) {
-  return `<button type="button" data-go="${id}" class="${route === id ? "active" : ""}">${label}</button>`;
+function navIcon(name) {
+  const paths = {
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1z"/>',
+    practice: '<path d="M7 3.8h7.1L19 8.4V20a1.4 1.4 0 0 1-1.4 1.4H8.4A1.4 1.4 0 0 1 7 20V5.2A1.4 1.4 0 0 1 8.4 3.8z"/><path d="M13.8 3.8V8.2H18.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    wrong: '<path d="M6 4.2h12v15.2l-6-3.1-6 3.1z"/>',
+    stats: '<path d="M5 19.2V11h3.2v8.2zM10.4 19.2V6.8h3.2v12.4zM15.8 19.2v-6.4H19v6.4z"/>',
+    more: '<circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/>'
+  };
+  return `<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || ""}</svg>`;
+}
+
+function navButton(id, label, active = route === id, icon = "") {
+  return `<button type="button" data-go="${id}" class="${active ? "active" : ""}"${active ? ' aria-current="page"' : ""}>${icon}${label}</button>`;
+}
+
+function bottomCurrent() {
+  if (route === "home") return "home";
+  if (route === "practice" || route === "train" || (route === "take" && state.paper?.kind === "train")) return "practice";
+  if (route === "wrong") return "wrong";
+  if (route === "stats") return "stats";
+  return "more";
 }
 
 function shell(content) {
@@ -108,18 +128,27 @@ function shell(content) {
   const version = latest ? `<div class="banner">${examLive ? "网站有新版本。考试进行中，不会自动刷新。交卷后可以再更新。" : "网站有新版本。刷新后才会用到新题库。考试或训练进行中时不会强制刷新。"} ${examLive ? "" : '<button class="primary" type="button" data-act="reload">刷新页面</button>'}</div>` : "";
   const live = paper ? `<div class="banner quiet">有未交卷的${paper.kind === "train" ? "模拟训练" : "模拟考试"}。${paper.deadline ? "限时按实际时间继续走，离开页面也会扣时。" : "这次不限时。"} <button class="primary" type="button" data-go="take">继续答题</button></div>` : "";
   const local = usingLocalBank ? `<div class="banner">当前用的是这台浏览器导入的题库，不是公开网页上的题库。</div>` : "";
-  return `<header class="top"><img class="mascot" src="assets/mascot.svg" alt="蓝白学习助手小澜"><div><h1>智学消防</h1><p>中级监控刷题 · 小澜陪你练</p></div></header>
+  const bottom = bottomCurrent();
+  return `<header class="top"><div class="brand"><img class="mascot" src="assets/mascot.svg" alt="蓝白学习助手小澜"><div><h1>智学消防</h1><p>中级监控刷题 · 小澜陪你练</p></div></div>
     <nav class="nav" aria-label="页面">${[
       ["home", "首页"], ["practice", "练习"], ["train", "训练"], ["exam", "考试"], ["wrong", "错题"],
       ["fav", "收藏"], ["search", "搜题"], ["stats", "统计"], ["records", "记录"], ["plan", "计划"], ["data", "数据"]
-    ].map(([id, label]) => navButton(id, label)).join("")}</nav>
+    ].map(([id, label]) => navButton(id, label)).join("")}</nav></header>
     ${version}${local}${route === "take" ? "" : live}${content}
     <footer class="footer">学习记录只在当前浏览器，不会自动同步到其他设备。<br>
+    平板和手机可以在浏览器菜单里选择「安装应用」或「添加到主屏幕」。<br>
     github.io 在中国大陆可能访问不稳，这里没有国内 CDN。<br>
     <a href="https://2010153875qq.github.io/zhixue/">返回综合学习站</a> · <a href="liuzhipeng/">刘志鹏大帅哥</a> · <a href="study/">旧版 41 题页面</a></footer>
     <nav class="bottom-nav" aria-label="底部导航">${[
-      ["home", "首页"], ["practice", "练习"], ["exam", "考试"], ["wrong", "错题"], ["more", "更多"]
-    ].map(([id, label]) => navButton(id, label)).join("")}</nav>`;
+      ["home", "题库", "home"], ["practice", "刷题", "practice"], ["wrong", "错题", "wrong"], ["stats", "统计", "stats"], ["more", "更多", "more"]
+    ].map(([id, label, icon]) => navButton(id, label, bottom === id, navIcon(icon))).join("")}</nav>`;
+}
+
+function entryButton({ go, scope, computer, title, text, count, tone, mark }) {
+  const attrs = [`data-go="${go}"`];
+  if (scope) attrs.push(`data-scope="${scope}"`);
+  if (computer != null) attrs.push(`data-computer="${computer}"`);
+  return `<button class="entry tone-${tone}" type="button" ${attrs.join(" ")}><span class="entry-mark" aria-hidden="true">${mark}</span><span class="entry-body"><b>${title}</b><small>${text}</small></span>${count == null ? "" : `<span class="entry-count">${count}</span>`}</button>`;
 }
 
 function counts() { return bank.meta.counts; }
@@ -127,23 +156,48 @@ function counts() { return bank.meta.counts; }
 function home() {
   const c = counts();
   const today = state.stats.daily[dayKey()] || { answers: 0, seconds: 0 };
+  const answers = today.answers || 0;
+  const knownCorrect = Number.isFinite(today.correct) ? today.correct : null;
+  const accuracy = answers && knownCorrect != null ? Math.round(knownCorrect / answers * 100) : null;
+  const minutes = Math.floor((today.seconds || 0) / 60);
+  const planPct = state.plan.questions ? Math.min(100, Math.round(answers / state.plan.questions * 100)) : 0;
   const practice = state.practice;
-  return shell(`<section class="card"><span class="badge">今天</span><h2>综合题库 ${c.comprehensive} 道</h2><p>单选 ${c.single} · 多选 ${c.multiple} · 判断 ${c.judge}。押题试卷另有 ${c.predict} 道，不要把两边加在一起当成 ${c.entries} 道全新题。</p><div class="progress" aria-hidden="true"><span style="width:${Math.min(100, Math.round(today.answers / state.plan.questions * 100))}%"></span></div><p class="muted">今日已答 ${today.answers} / ${state.plan.questions} 次 · 页面学习 ${Math.floor(today.seconds / 60)} / ${state.plan.minutes} 分钟</p><div class="actions">${practice ? '<button class="primary" type="button" data-go="practice">继续练习</button>' : '<button class="primary" type="button" data-go="practice">开始练习</button>'}<button class="ghost" type="button" data-go="train">模拟训练</button><button class="ghost" type="button" data-go="exam">模拟考试</button></div></section>
-    <div class="cards">
-      <button class="card" type="button" data-go="practice" data-scope="all"><b>${c.comprehensive}</b><span>综合题库</span><small>不含押题</small></button>
-      <button class="card" type="button" data-go="practice" data-scope="single"><b>${c.single}</b><span>单选题库</span></button>
-      <button class="card" type="button" data-go="practice" data-scope="multiple"><b>${c.multiple}</b><span>多选题库</span></button>
-      <button class="card" type="button" data-go="practice" data-scope="judge"><b>${c.judge}</b><span>判断题库</span></button>
-      <button class="card" type="button" data-go="practice" data-scope="predict"><b>${c.predict}</b><span>押题试卷</span><small>单选 ${c.predictSingle} + 多选 ${c.predictMultiple}</small></button>
-    </div>
+  const banks = [
+    entryButton({ go: "practice", scope: "all", title: "综合题库", text: "不含押题", count: c.comprehensive, tone: "blue", mark: "综" }),
+    entryButton({ go: "practice", scope: "single", title: "单选题库", text: "单项选择", count: c.single, tone: "blue", mark: "单" }),
+    entryButton({ go: "practice", scope: "multiple", title: "多选题库", text: "选全才算对", count: c.multiple, tone: "coral", mark: "多" }),
+    entryButton({ go: "practice", scope: "judge", title: "判断题库", text: "正确或错误", count: c.judge, tone: "green", mark: "判" }),
+    entryButton({ go: "practice", scope: "predict", title: "押题试卷", text: `单选 ${c.predictSingle} + 多选 ${c.predictMultiple}`, count: c.predict, tone: "amber", mark: "押" })
+  ].join("");
+  const modes = [
+    entryButton({ go: "train", title: "模拟训练", text: "交卷后再看解析", tone: "blue", mark: "练" }),
+    entryButton({ go: "exam", computer: "0", title: "模拟考试", text: "做题时不显示答案", tone: "ink", mark: "考" }),
+    entryButton({ go: "exam", computer: "1", title: "模拟机考", text: "宽屏题目区和答题卡", tone: "blue", mark: "机" }),
+    entryButton({ go: "plan", title: "计划", text: `每天 ${state.plan.questions} 题 · ${state.plan.minutes} 分钟`, tone: "amber", mark: "计" }),
+    entryButton({ go: "wrong", title: "错题本", text: "按题型回看错题", count: Object.keys(state.wrong).length, tone: "coral", mark: "错" }),
+    entryButton({ go: "fav", title: "收藏", text: "星标过的题目", count: Object.keys(state.favorites).length, tone: "coral", mark: "藏" }),
+    entryButton({ go: "search", title: "搜题", text: "题干或选项", tone: "blue", mark: "搜" }),
+    entryButton({ go: "stats", title: "统计", text: "正确率、掌握和时长", tone: "green", mark: "统" })
+  ].join("");
+  return shell(`<section class="hero"><div class="hero-head"><div><p class="eyebrow">今天也练一点</p><h2>小澜陪你刷题</h2></div><img class="mascot mascot-live" src="assets/mascot.svg" alt=""></div><p class="hero-lead">综合题库 ${c.comprehensive} 道。单选 ${c.single}、多选 ${c.multiple}、判断 ${c.judge}。押题试卷另有 ${c.predict} 道，不要把两边加在一起当成 ${c.entries} 道全新题。</p><div class="stat-row"><article class="stat-chip"><b>${answers}</b><span>今日作答</span><small>目标 ${state.plan.questions} 题</small></article><article class="stat-chip"><b>${accuracy == null ? "—" : accuracy + "%"}</b><span>今日答对率</span><small>答对 ${knownCorrect == null ? "—" : knownCorrect} 次</small></article><article class="stat-chip"><b>${minutes}</b><span>学习分钟</span><small>目标 ${state.plan.minutes} 分钟</small></article><article class="stat-chip"><b>${planPct}%</b><span>今日计划</span><small>${answers} / ${state.plan.questions} 题</small></article></div><div class="progress-block"><div class="progress-label"><span>今日题量</span><strong>${answers} / ${state.plan.questions}</strong></div><div class="progress" role="progressbar" aria-valuenow="${planPct}" aria-valuemin="0" aria-valuemax="100" aria-label="今日计划进度"><span style="width:${planPct}%"></span></div></div><p class="muted">今日已答 ${answers} / ${state.plan.questions} 次 · 页面学习 ${minutes} / ${state.plan.minutes} 分钟</p><div class="actions">${practice ? '<button class="primary" type="button" data-go="practice">继续练习</button>' : '<button class="primary" type="button" data-go="practice">开始练习</button>'}<button class="ghost" type="button" data-go="train">模拟训练</button><button class="ghost" type="button" data-go="exam">模拟考试</button></div></section>
+    <h3 class="section-title">题库</h3><div class="entry-grid banks">${banks}</div>
+    <h3 class="section-title">练习</h3><div class="entry-grid modes">${modes}</div>
     <section class="note"><strong>重复关系</strong><p>押题与综合题库原文完全相同 ${c.exactRaw} 道。题干原文相同、选项有差异 ${c.stemIdenticalOptionDiff} 道（其中只差标点或温度符号的 ${c.cosmetic} 道合并掌握量，用字或选项数量不同的分开统计）。另有 ${c.normalized} 道去掉空白和标点后相同。按「完全相同 + 题干相同但选项不同」计算，押题独有 ${c.predictOnlyStrict} 道。待核实 ${c.pending} 道。无解析 ${c.noExplanation} 道，页面写「暂无解析」。</p></section>`);
 }
 
 function more() {
-  return shell(`<h2>更多</h2><div class="cards">${[
-    ["train", "模拟训练"], ["plan", "学习计划"], ["fav", "收藏夹"], ["search", "搜题"],
-    ["stats", "学习统计"], ["records", "做题记录"], ["data", "数据与更新"]
-  ].map(([id, label]) => `<button class="card" type="button" data-go="${id}"><b>→</b><span>${label}</span></button>`).join("")}</div>`);
+  const items = [
+    entryButton({ go: "train", title: "模拟训练", text: "交卷后再看解析", tone: "blue", mark: "练" }),
+    entryButton({ go: "exam", computer: "0", title: "模拟考试", text: "做题时不显示答案", tone: "ink", mark: "考" }),
+    entryButton({ go: "exam", computer: "1", title: "模拟机考", text: "宽屏题目区和答题卡", tone: "blue", mark: "机" }),
+    entryButton({ go: "plan", title: "学习计划", text: "每天题量和时长", tone: "amber", mark: "计" }),
+    entryButton({ go: "fav", title: "收藏夹", text: "星标过的题目", tone: "coral", mark: "藏" }),
+    entryButton({ go: "search", title: "搜题", text: "题干或选项", tone: "blue", mark: "搜" }),
+    entryButton({ go: "stats", title: "学习统计", text: "正确率、掌握和时长", tone: "green", mark: "统" }),
+    entryButton({ go: "records", title: "做题记录", text: "训练、考试和日常练习", tone: "ink", mark: "录" }),
+    entryButton({ go: "data", title: "数据与更新", text: "导入导出，只存在本机", tone: "ink", mark: "数" })
+  ].join("");
+  return shell(`<h2 class="section-title">更多</h2><div class="entry-grid">${items}</div>`);
 }
 
 function setupPractice() {
@@ -161,11 +215,17 @@ function relationLine(question) {
   return bits.length ? `<p class="muted">${bits.map(esc).join("<br>")}</p>` : "";
 }
 
-function optionButtons(question, picked, locked) {
+function optionButtons(question, picked, locked, reveal) {
+  const answers = new Set((question.answer || []).map(letter => String(letter).toUpperCase()));
+  const chosen = new Set((picked || []).map(letter => String(letter).toUpperCase()));
+  const showKey = (reveal === "grade" || reveal === "key") && question.scoreable;
   return `<div class="options">${question.options.map((text, index) => {
     const letter = String.fromCharCode(65 + index);
-    const selected = picked.includes(letter);
-    return `<button type="button" class="option ${selected ? "selected" : ""}" data-act="pick" data-letter="${letter}" ${locked ? "disabled" : ""}><span class="key">${letter}</span><span>${esc(text)}</span></button>`;
+    const selected = chosen.has(letter);
+    let mark = selected ? "selected" : "";
+    if (showKey && answers.has(letter)) mark += " correct";
+    else if (reveal === "grade" && selected) mark += " incorrect";
+    return `<button type="button" class="option ${mark}" data-act="pick" data-letter="${letter}" ${locked ? "disabled" : ""}><span class="key">${letter}</span><span>${esc(text)}</span></button>`;
   }).join("")}</div>`;
 }
 
@@ -192,9 +252,10 @@ function practicePage() {
   const revealed = !!session.revealed[question.id];
   const status = revealed ? submissionStatus(question, picked) : "";
   const starred = !!state.favorites[question.id];
-  const sheet = session.ids.length > 60 ? "" : `<div class="sheet">${session.ids.map((id, index) => `<button type="button" data-act="goto" data-index="${index}" class="${index === session.index ? "current" : ""} ${session.revealed[id] ? "done" : ""}">${index + 1}</button>`).join("")}</div>`;
-  return shell(`<article class="question"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${session.index + 1} / ${session.ids.length}</span><span>${esc(question.id)}</span></div><div class="progress"><span style="width:${Math.round((session.index + 1) / session.ids.length * 100)}%"></span></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点确定。" : "选出答案后点确定。"}</p>${optionButtons(question, picked, revealed)}<div class="actions"><button class="primary" type="button" data-act="confirm" ${revealed ? "disabled" : ""}>确定</button><button class="ghost" type="button" data-act="speak">朗读</button><button class="ghost" type="button" data-act="fav">${starred ? "已收藏" : "收藏"}</button>${revealed ? '<button class="ghost" type="button" data-act="retry">再答一次</button>' : ""}</div>${answerBox(question, status, picked)}</article>
-    <div class="actions"><button class="ghost" type="button" data-act="step" data-dir="-1">上一题</button><label class="field">跳到<input id="jump" inputmode="numeric" value="${session.index + 1}"></label><button class="ghost" type="button" data-act="jump">跳题</button><button class="ghost" type="button" data-act="step" data-dir="1">下一题</button></div>
+  const width = Math.round((session.index + 1) / session.ids.length * 100);
+  const sheet = session.ids.length > 60 ? "" : `<div class="sheet" aria-label="题目序号">${session.ids.map((id, index) => `<button type="button" data-act="goto" data-index="${index}" class="${index === session.index ? "current" : ""} ${session.revealed[id] ? "done" : ""}">${index + 1}</button>`).join("")}</div>`;
+  return shell(`<article class="question practice-card"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><div class="progress-block"><div class="progress-label"><span>练习进度</span><strong>${session.index + 1} / ${session.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${session.index + 1}" aria-valuemin="1" aria-valuemax="${session.ids.length}" aria-label="练习进度"><span style="width:${width}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点确定。" : "选出答案后点确定。"}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${revealed ? '<button class="primary" type="button" data-act="step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="retry">再答一次</button>' : '<button class="primary" type="button" data-act="confirm">确定</button>'}<button class="ghost" type="button" data-act="speak">朗读</button></div>${answerBox(question, status, picked)}</article>
+    <div class="qnav"><button class="ghost" type="button" data-act="step" data-dir="-1">上一题</button><label class="field">跳到<input id="jump" inputmode="numeric" value="${session.index + 1}"></label><button class="ghost" type="button" data-act="jump">跳题</button><button class="ghost" type="button" data-act="step" data-dir="1">下一题</button></div>
     ${sheet}<div class="actions"><button class="ghost" type="button" data-act="reset-practice">换一套题</button></div>`);
 }
 
@@ -206,7 +267,7 @@ function formFields(kind) {
   const times = ["30", "60", "90", "120", "180", "custom", "0"].map(value => `<button type="button" class="chip ${draft.minutes === value ? "active" : ""}" data-act="draft" data-key="minutes" data-value="${value}">${value === "custom" ? "自定义" : value === "0" ? "不限时" : value + "分钟"}</button>`).join("");
   const wanted = draft.count === "all" ? usable : draft.count === "custom" ? Number(draft.countCustom) : Number(draft.count);
   const warn = Number.isInteger(wanted) && wanted > usable ? `<p class="result wrong">可判分题目只有 ${usable} 道，少于 ${wanted} 道。请改小题目数量。不会重复抽题凑数。</p>` : `<p class="muted">当前可抽 ${usable} 道。待核实题目不会进入试卷。</p>`;
-  return `<div class="actions">${scopes}</div><h3>题量</h3><div class="actions">${counts}</div>${draft.count === "custom" ? `<label class="field">自定义题量<input id="count-custom" inputmode="numeric" value="${esc(draft.countCustom)}"></label>` : ""}<h3>时间</h3><div class="actions">${times}</div>${draft.minutes === "custom" ? `<label class="field">自定义分钟<input id="minutes-custom" inputmode="numeric" value="${esc(draft.minutesCustom)}"></label>` : ""}${kind === "exam" ? `<label class="option ${draft.computer ? "selected" : ""}"><input data-act="computer" type="checkbox" ${draft.computer ? "checked" : ""}> 机考模拟：宽屏显示题目区和答题卡，手机上答题卡可展开</label>` : ""}${warn}`;
+  return `<div class="actions">${scopes}</div><h3>题量</h3><div class="actions">${counts}</div>${draft.count === "custom" ? `<label class="field">自定义题量<input id="count-custom" inputmode="numeric" value="${esc(draft.countCustom)}"></label>` : ""}<h3>时间</h3><div class="actions">${times}</div>${draft.minutes === "custom" ? `<label class="field">自定义分钟<input id="minutes-custom" inputmode="numeric" value="${esc(draft.minutesCustom)}"></label>` : ""}${kind === "exam" ? `<label class="check-line ${draft.computer ? "selected" : ""}"><input data-act="computer" type="checkbox" ${draft.computer ? "checked" : ""}> 机考模拟：宽屏显示题目区和答题卡，手机上答题卡可展开</label>` : ""}${warn}`;
 }
 
 function trainPage() {
@@ -234,7 +295,8 @@ function takePage() {
   const answered = paper.ids.filter(id => (paper.picks[id] || []).length).length;
   const computer = paper.kind === "computer";
   const sheet = `<div class="card card-side ${cardOpen ? "open" : ""}"><h3>答题卡</h3><p class="muted">已答 ${answered} · 未答 ${paper.ids.length - answered}</p><div class="sheet">${paper.ids.map((id, index) => `<button type="button" data-act="paper-goto" data-index="${index}" class="${index === paper.index ? "current" : ""} ${(paper.picks[id] || []).length ? "done" : ""} ${paper.marked[id] ? "marked" : ""}">${index + 1}</button>`).join("")}</div></div>`;
-  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p>${optionButtons(question, picked, false)}<div class="actions"><button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="mark">${paper.marked[question.id] ? "取消标记" : "标记"}</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div><p class="muted">考试中不显示答案和解析。限时到点会自动交卷。</p></article>${sheet}</div>`);
+  const marked = !!paper.marked[question.id];
+  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question"><div class="exam-top"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><button class="icon-btn flag-btn ${marked ? "on" : ""}" type="button" data-act="mark" aria-pressed="${marked ? "true" : "false"}"><span aria-hidden="true">⚑</span>${marked ? "取消标记" : "标记"}</button></div><div class="progress-block"><div class="progress-label"><span>答题进度</span><strong>已答 ${answered} / ${paper.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${paper.ids.length}" aria-label="已答进度"><span style="width:${Math.round(answered / paper.ids.length * 100)}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p>${optionButtons(question, picked, false)}<div class="actions"><button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div><p class="muted">考试中不显示答案和解析。限时到点会自动交卷。</p></article>${sheet}</div>`);
 }
 
 function resultPage() {
@@ -252,7 +314,8 @@ function renderSummary(summary, ids, picks, title, lead) {
 function detailBlock(question, picked, status) {
   if (!question) return `<article class="question"><p>题目已不在当前题库。</p></article>`;
   const label = status === "blank" ? "未作答" : status === "right" ? "答对" : status === "wrong" ? "答错" : "待核实";
-  return `<article class="question"><div class="meta"><span class="badge">${label}</span><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span></div><h2 class="stem">${stemHtml(question.stem)}</h2>${optionButtons(question, picked || [], true)}${status === "blank" ? "<div class=\"result pending\"><b>未作答</b></div>" : answerBox(question, status === "blank" ? "" : status, picked)}</article>`;
+  const reveal = status === "right" || status === "wrong" ? "grade" : "";
+  return `<article class="question"><div class="meta"><span class="badge">${label}</span><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span></div><h2 class="stem">${stemHtml(question.stem)}</h2>${optionButtons(question, picked || [], true, reveal)}${status === "blank" ? "<div class=\"result pending\"><b>未作答</b></div>" : answerBox(question, status === "blank" ? "" : status, picked)}</article>`;
 }
 
 function planPage() {
@@ -307,7 +370,7 @@ function questionPage() {
   const question = questionOf(focusId);
   if (!question) return shell(`<section class="card"><p>没有这道题。</p></section>`);
   const starred = !!state.favorites[question.id];
-  return shell(`<article class="question"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}${optionButtons(question, question.scoreable ? question.answer : [], true)}<div class="actions"><button class="ghost" type="button" data-act="fav" data-id="${esc(question.id)}">${starred ? "取消收藏" : "收藏"}</button><button class="ghost" type="button" data-act="speak">朗读</button></div>${question.scoreable ? answerBox(question, "show", question.answer) : answerBox(question, "pending", [])}</article>`);
+  return shell(`<article class="question"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" data-id="${esc(question.id)}" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}${optionButtons(question, question.scoreable ? question.answer : [], true, question.scoreable ? "key" : "")}<div class="actions"><button class="ghost" type="button" data-act="speak">朗读</button></div>${question.scoreable ? answerBox(question, "show", question.answer) : answerBox(question, "pending", [])}</article>`);
 }
 
 function statsPage() {
@@ -364,14 +427,24 @@ function recordPage() {
 function dataPage() {
   const unmapped = state.legacyUnmapped || [];
   return shell(`<section class="card"><h2>数据放在哪</h2><p>收藏、错题、计划和做题记录都写在这台浏览器的 localStorage，键名是 <code>${APP_KEY}</code>。没有账号，也不会自动同步到 iPhone、iPad 和电脑。换设备或清除网站数据前，请先导出，再到另一台设备导入。</p><div class="actions"><button class="primary" type="button" data-act="export">导出学习记录</button><button class="ghost" type="button" data-act="pick-import">导入学习记录</button><button class="ghost" type="button" data-act="export-legacy">下载更新前备份</button></div><p class="muted">第一次打开新版本时，会把旧键原样复制到 ${BACKUP_KEY}，不会清空 <code>zhixue-fire-wrong</code>、<code>fire-study-v2-progress</code> 和模拟页的旧记录。</p>${unmapped.length ? `<p>有 ${unmapped.length} 条旧错题没能安全对应到新题，仍留在备份里：${unmapped.map(item => esc(item.id)).join("、")}。</p>` : ""}</section>
-    <section class="note"><strong>只用 iPhone 看网站、更新题库</strong><p>用 Safari 打开 <a href="https://2010153875qq.github.io/zhixue-fire/">公开网址</a>，下拉可以刷新。添加到主屏幕只是快捷方式，记录仍然在这个 Safari 里。</p><p>公开题库在仓库的 <code>data/bank.json</code>。要改公开内容：Safari 登录 GitHub，打开这个文件，改完提交到 main，等 GitHub Pages 部署后再刷新。手机上改大段 JSON 容易出错，改之前先导出学习记录。题目编号不要改，否则旧记录对不上。</p><p>也可以点下面的按钮，把 JSON 只导入这台手机练习。这样不会更新公开网站。</p><div class="actions"><button class="ghost" type="button" data-act="pick-bank">导入本机题库</button><button class="ghost" type="button" data-act="clear-bank">改回公开题库</button></div><p>中国大陆访问 github.io 可能不稳定。本站没有做国内 CDN，打不开时需要换网络后再试。</p><p>没有每天自动巡检。有核对过的新题时再更新文件；没有新题就不要改题干、答案或解析，也不要编造题目。可以自己设一个日历提醒，每月打开网站看题量是否仍是综合 649、押题 200。</p></section>
+    <section class="note"><strong>只用 iPhone 看网站、更新题库</strong><p>用 Safari 或平板浏览器打开 <a href="https://2010153875qq.github.io/zhixue-fire/">公开网址</a>，下拉可以刷新。浏览器可以提示「安装应用」或「添加到主屏幕」。这只是本机入口，学习记录仍然只在这台设备的这个浏览器里。</p><p>公开题库在仓库的 <code>data/bank.json</code>。要改公开内容：Safari 登录 GitHub，打开这个文件，改完提交到 main，等 GitHub Pages 部署后再刷新。手机上改大段 JSON 容易出错，改之前先导出学习记录。题目编号不要改，否则旧记录对不上。</p><p>也可以点下面的按钮，把 JSON 只导入这台手机练习。这样不会更新公开网站。</p><div class="actions"><button class="ghost" type="button" data-act="pick-bank">导入本机题库</button><button class="ghost" type="button" data-act="clear-bank">改回公开题库</button></div><p>中国大陆访问 github.io 可能不稳定。本站没有做国内 CDN，打不开时需要换网络后再试。</p><p>没有每天自动巡检。有核对过的新题时再更新文件；没有新题就不要改题干、答案或解析，也不要编造题目。可以自己设一个日历提醒，每月打开网站看题量是否仍是综合 649、押题 200。</p></section>
     <section class="note"><strong>断网时</strong><p>第一次需要网络把网页和题库下载到本机。之后断网，已缓存的练习、训练、考试、错题和记录仍可使用。检查新版本、刷新公开题库需要网络。朗读用的是手机自己的语音，不需要题库服务器。</p></section>
     <input id="import-file" type="file" accept="application/json,.json" hidden>
     <input id="bank-file" type="file" accept="application/json,.json" hidden>`);
 }
 
+function applyTone() {
+  const kind = state?.paper?.kind;
+  const formal = route === "exam" || ((route === "take" || route === "result") && kind && kind !== "train");
+  document.body.dataset.tone = formal ? "formal" : "warm";
+  app.dataset.route = route || "home";
+  const theme = document.querySelector('meta[name="theme-color"]');
+  if (theme) theme.content = formal ? "#eef1f6" : "#f6efe8";
+}
+
 function render() {
   parseRoute();
+  applyTone();
   if (!bank) {
     app.innerHTML = `<section class="card"><h2>题库还没加载</h2><p>${esc(loadError || "正在读取 data/bank.json。")}</p><p class="muted">需要网络才能第一次下载。若已经打开过，断网时应能从缓存恢复。</p></section>`;
     return;
@@ -423,6 +496,8 @@ function gradeCurrent() {
   Object.assign(record, { correct: summary.correct, wrong: summary.wrong, blank: summary.blank, pending: summary.pending, score: summary.score });
   save();
   render();
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector(".practice-card .result")?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
 }
 
 function readDraftInputs() {
@@ -549,6 +624,7 @@ function onClick(event) {
       if (state.practice && state.practice.scope !== node.dataset.scope) state.practice = null;
       save();
     }
+    if (node.dataset.computer != null) draft.computer = node.dataset.computer === "1";
     go(node.dataset.go);
     return;
   }

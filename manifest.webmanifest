@@ -1,0 +1,31 @@
+{
+  "name": "智学消防 · 中级监控刷题",
+  "short_name": "智学消防",
+  "description": "消防设施操作员（中级监控）模拟刷题。本站是练习工具，不是官方考试系统。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe8",
+  "theme_color": "#f6efe8",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

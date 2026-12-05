@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="蓝白学习助手">
-  <rect width="128" height="128" rx="28" fill="#e7f2ff"/>
-  <path d="M34 58c0-24 14-38 30-38s30 14 30 38v6H34z" fill="#2b6cb0"/>
-  <circle cx="64" cy="72" r="30" fill="#fff"/>
-  <circle cx="52" cy="70" r="4.5" fill="#1a2b3c"/>
-  <circle cx="76" cy="70" r="4.5" fill="#1a2b3c"/>
-  <path d="M54 84c6 7 16 7 22 0" fill="none" stroke="#2b6cb0" stroke-width="3" stroke-linecap="round"/>
-  <rect x="44" y="98" width="40" height="18" rx="4" fill="#2b6cb0"/>
-  <path d="M64 98v18M44 107h40" stroke="#fff" stroke-width="2"/>
+  <rect width="128" height="128" rx="32" fill="#fff6f1"/>
+  <circle cx="104" cy="22" r="16" fill="#ffd9d0"/>
+  <path d="M104 12.5l1.5 3.6 3.8.4-2.9 2.5.9 3.7-3.3-2-3.3 2 .9-3.7-2.9-2.5 3.8-.4z" fill="#e85d4c"/>
+  <path d="M30 62c0-26 15-42 34-42s34 16 34 42v6H30z" fill="#2b6cb0"/>
+  <circle cx="64" cy="74" r="32" fill="#fff"/>
+  <ellipse cx="46" cy="84" rx="7" ry="4" fill="#ffc7bb"/>
+  <ellipse cx="82" cy="84" rx="7" ry="4" fill="#ffc7bb"/>
+  <ellipse cx="52" cy="72" rx="4.4" ry="5" fill="#1a2b3c"/>
+  <ellipse cx="76" cy="72" rx="4.4" ry="5" fill="#1a2b3c"/>
+  <circle cx="53.6" cy="70.2" r="1.5" fill="#fff"/>
+  <circle cx="77.6" cy="70.2" r="1.5" fill="#fff"/>
+  <path d="M52 86c4.2 8 19.8 8 24 0" fill="none" stroke="#2b6cb0" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="40" y="100" width="48" height="18" rx="5" fill="#2b6cb0"/>
+  <path d="M64 100v18M40 109h48" stroke="#fff" stroke-width="2"/>
+  <path d="M80 100v11l-4.2-2.6L71.5 111V100z" fill="#e85d4c"/>
 </svg>

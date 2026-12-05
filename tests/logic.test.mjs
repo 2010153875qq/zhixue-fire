@@ -132,6 +132,17 @@ test("legacy wrong ids move onto the new question and unmatched ids stay listed"
   assert.equal(state.stats.exams, 1);
 });
 
+test("site release markers stay in sync", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+  const meta = html.match(/name="fire-release" content="([^"]+)"/);
+  assert.ok(meta);
+  assert.match(sw, new RegExp(`const CACHE = "zhixue-fire-${meta[1]}"`));
+  assert.match(app, new RegExp(`const RELEASE = "${meta[1]}"`));
+  assert.equal(meta[1], "20261205-1");
+});
+
 test("paper score marks blanks separately", () => {
   const paper = { ids: [single.id, multi.id], picks: { [single.id]: single.answer } };
   const scored = scorePaper(byId, paper);

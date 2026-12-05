@@ -226,6 +226,7 @@ button.option.incorrect .key { background: var(--bad); color: #fff; }
 .qnav .ghost { flex: 1 1 96px; }
 .practice-card .actions .primary { flex: 1 1 180px; }
 .result { margin-top: 14px; border-radius: 18px; padding: 14px 14px; line-height: 1.7; }
+.praise-line { margin: 0 0 6px; font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
 .result p { margin: 6px 0 0; }
 .result.right { background: var(--ok-bg); color: #0c5c38; }
 .result.wrong { background: var(--bad-bg); color: #8f1d16; }

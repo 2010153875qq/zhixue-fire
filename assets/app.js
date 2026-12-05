@@ -5,7 +5,7 @@ import {
   submissionStatus
 } from "./logic.js";
 
-const RELEASE = "20261205-2";
+const RELEASE = "20261205-3";
 const app = document.querySelector("#app");
 let bank = null;
 let state = null;
@@ -229,7 +229,7 @@ function optionButtons(question, picked, locked, reveal) {
   }).join("")}</div>`;
 }
 
-function answerBox(question, status, picked) {
+function answerBox(question, status, picked, praise) {
   if (!status) return "";
   if (status === "pending") return `<div class="result pending"><b>待核实</b><p>这道题没能确认答案，不参与自动判分，也不会进入错题本。</p></div>`;
   if (status === "show") {
@@ -240,7 +240,8 @@ function answerBox(question, status, picked) {
   const letters = (question.answer || []).join("、");
   const explain = question.explanation ? esc(question.explanation) : "暂无解析";
   const title = status === "right" ? "回答正确" : "回答不正确";
-  return `<div class="result ${status}"><b>${title}</b><p>你的答案：${esc((picked || []).join("、") || "未作答")}　正确答案：${esc(letters)}${question.answerText ? "　" + esc(question.answerText) : ""}</p><p>解析：${explain}</p></div>`;
+  const cheer = praise && (status === "right" || status === "wrong") ? `<p class="praise-line">${esc(praise)}</p>` : "";
+  return `<div class="result ${status}">${cheer}<b>${title}</b><p>你的答案：${esc((picked || []).join("、") || "未作答")}　正确答案：${esc(letters)}${question.answerText ? "　" + esc(question.answerText) : ""}</p><p>解析：${explain}</p></div>`;
 }
 
 function practicePage() {
@@ -254,7 +255,7 @@ function practicePage() {
   const starred = !!state.favorites[question.id];
   const width = Math.round((session.index + 1) / session.ids.length * 100);
   const sheet = session.ids.length > 60 ? "" : `<div class="sheet" aria-label="题目序号">${session.ids.map((id, index) => `<button type="button" data-act="goto" data-index="${index}" class="${index === session.index ? "current" : ""} ${session.revealed[id] ? "done" : ""}">${index + 1}</button>`).join("")}</div>`;
-  return shell(`<article class="question practice-card"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><div class="progress-block"><div class="progress-label"><span>练习进度</span><strong>${session.index + 1} / ${session.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${session.index + 1}" aria-valuemin="1" aria-valuemax="${session.ids.length}" aria-label="练习进度"><span style="width:${width}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点确定。" : "选出答案后点确定。"}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${revealed ? '<button class="primary" type="button" data-act="step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="retry">再答一次</button>' : '<button class="primary" type="button" data-act="confirm">确定</button>'}<button class="ghost" type="button" data-act="speak">朗读</button></div>${answerBox(question, status, picked)}</article>
+  return shell(`<article class="question practice-card"><div class="practice-top"><div class="meta"><span class="badge">${esc(question.typeLabel)}</span><span class="badge">${esc(question.source)}</span><span>${esc(question.id)}</span></div><button class="icon-btn fav ${starred ? "on" : ""}" type="button" data-act="fav" aria-pressed="${starred ? "true" : "false"}"><span aria-hidden="true">${starred ? "★" : "☆"}</span>${starred ? "已收藏" : "收藏"}</button></div><div class="progress-block"><div class="progress-label"><span>练习进度</span><strong>${session.index + 1} / ${session.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${session.index + 1}" aria-valuemin="1" aria-valuemax="${session.ids.length}" aria-label="练习进度"><span style="width:${width}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2>${relationLine(question)}<p class="muted">${question.type === "multiple" ? "多选题要选全，漏选或错选都算错。选完后点查看答案。" : "点一下选项，马上看对错和解析。"}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${revealed ? '<button class="primary" type="button" data-act="step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="retry">再答一次</button>' : question.type === "multiple" ? '<button class="primary" type="button" data-act="confirm">查看答案</button>' : ""}<button class="ghost" type="button" data-act="speak">朗读</button></div>${answerBox(question, status, picked, session.praise?.[question.id])}</article>
     <div class="qnav"><button class="ghost" type="button" data-act="step" data-dir="-1">上一题</button><label class="field">跳到<input id="jump" inputmode="numeric" value="${session.index + 1}"></label><button class="ghost" type="button" data-act="jump">跳题</button><button class="ghost" type="button" data-act="step" data-dir="1">下一题</button></div>
     ${sheet}<div class="actions"><button class="ghost" type="button" data-act="reset-practice">换一套题</button></div>`);
 }
@@ -271,7 +272,7 @@ function formFields(kind) {
 }
 
 function trainPage() {
-  return shell(`<section class="card"><h2>模拟训练</h2><p>做题时不看答案。交卷后看成绩、对错、未作答，以及每题答案和解析。</p>${formFields("train")}<button class="primary" type="button" data-act="start-paper" data-kind="train">开始训练</button></section>`);
+  return shell(`<section class="card"><h2>模拟训练</h2><p>单选和判断点一下就能看对错和解析。多选选完后点查看答案。交卷后看整卷成绩。</p>${formFields("train")}<button class="primary" type="button" data-act="start-paper" data-kind="train">开始训练</button></section>`);
 }
 
 function examPage() {
@@ -294,9 +295,17 @@ function takePage() {
   const remain = paper.deadline ? Math.max(0, paper.deadline - Date.now()) / 1000 : null;
   const answered = paper.ids.filter(id => (paper.picks[id] || []).length).length;
   const computer = paper.kind === "computer";
+  const training = paper.kind === "train";
+  if (training) paper.revealed ||= {};
+  const revealed = training && !!paper.revealed?.[question.id];
+  const status = revealed ? submissionStatus(question, picked) : "";
   const sheet = `<div class="card card-side ${cardOpen ? "open" : ""}"><h3>答题卡</h3><p class="muted">已答 ${answered} · 未答 ${paper.ids.length - answered}</p><div class="sheet">${paper.ids.map((id, index) => `<button type="button" data-act="paper-goto" data-index="${index}" class="${index === paper.index ? "current" : ""} ${(paper.picks[id] || []).length ? "done" : ""} ${paper.marked[id] ? "marked" : ""}">${index + 1}</button>`).join("")}</div></div>`;
   const marked = !!paper.marked[question.id];
-  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question"><div class="exam-top"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><button class="icon-btn flag-btn ${marked ? "on" : ""}" type="button" data-act="mark" aria-pressed="${marked ? "true" : "false"}"><span aria-hidden="true">⚑</span>${marked ? "取消标记" : "标记"}</button></div><div class="progress-block"><div class="progress-label"><span>答题进度</span><strong>已答 ${answered} / ${paper.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${paper.ids.length}" aria-label="已答进度"><span style="width:${Math.round(answered / paper.ids.length * 100)}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p>${optionButtons(question, picked, false)}<div class="actions"><button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div><p class="muted">考试中不显示答案和解析。限时到点会自动交卷。</p></article>${sheet}</div>`);
+  const multiConfirm = training && question.type === "multiple" && !revealed ? '<button class="primary" type="button" data-act="reveal-train">查看答案</button>' : "";
+  const hint = training
+    ? (question.type === "multiple" ? "多选选完后点查看答案。滑到别的题时，已选的答案也会先展开解析。" : "点一下选项，马上看对错和解析。")
+    : "考试中不显示答案和解析。限时到点会自动交卷。";
+  return shell(`<div class="exam-shell ${computer ? "computer" : ""}"><article class="question ${training ? "practice-card" : ""}"><div class="exam-top"><div class="meta"><span class="badge warn">模拟练习，不是官方考试</span><span>${paper.index + 1} / ${paper.ids.length}</span><span class="clock" id="clock">${remain == null ? "不限时" : "剩余 " + formatClock(remain)}</span></div><button class="icon-btn flag-btn ${marked ? "on" : ""}" type="button" data-act="mark" aria-pressed="${marked ? "true" : "false"}"><span aria-hidden="true">⚑</span>${marked ? "取消标记" : "标记"}</button></div><div class="progress-block"><div class="progress-label"><span>答题进度</span><strong>已答 ${answered} / ${paper.ids.length}</strong></div><div class="progress" role="progressbar" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${paper.ids.length}" aria-label="已答进度"><span style="width:${Math.round(answered / paper.ids.length * 100)}%"></span></div></div><h2 class="stem">${stemHtml(question.stem)}</h2><p class="muted">${esc(question.typeLabel)} · ${esc(question.source)} · ${question.id}</p><p class="muted">${hint}</p>${optionButtons(question, picked, revealed, revealed && question.scoreable ? "grade" : "")}<div class="actions">${multiConfirm}<button class="ghost" type="button" data-act="paper-step" data-dir="-1">上一题</button><button class="ghost" type="button" data-act="paper-step" data-dir="1">下一题</button><button class="ghost" type="button" data-act="toggle-card">答题卡</button><button class="danger" type="button" data-act="submit">交卷</button></div>${answerBox(question, status, picked, paper.praise?.[question.id])}</article>${sheet}</div>`);
 }
 
 function resultPage() {
@@ -456,9 +465,9 @@ function render() {
   armSwipe();
 }
 
-const SWIPE_LOCK = 16;
-const SWIPE_RATIO = 1.5;
-const SWIPE_COMMIT = 60;
+const SWIPE_LOCK = 8;
+const SWIPE_RATIO = 1.2;
+const SWIPE_COMMIT = 34;
 const SWIPE_EDGE = 28;
 let gesture = null;
 
@@ -473,9 +482,11 @@ function swipeContext() {
 }
 
 function moveQuestion(dir) {
-  const ctx = swipeContext();
   const step = Number(dir);
-  if (!ctx || (step !== 1 && step !== -1)) return false;
+  if (step !== 1 && step !== -1) return false;
+  if (revealMultiInsteadOfLeaving()) return "stay";
+  const ctx = swipeContext();
+  if (!ctx) return false;
   const next = ctx.index + step;
   if (next < 0 || next > ctx.last) return false;
   if (route === "practice") state.practice.index = next;
@@ -544,7 +555,10 @@ function onSwipeMove(event) {
   const ay = Math.abs(gesture.dy);
   if (!gesture.locked) {
     if (ax < SWIPE_LOCK && ay < SWIPE_LOCK) return;
-    gesture.locked = ax > ay * SWIPE_RATIO ? "h" : "v";
+    if (ay > ax * 1.15 && ay >= 12) gesture.locked = "v";
+    else if (ax > ay * SWIPE_RATIO && ax >= 14) gesture.locked = "h";
+    else if (Math.max(ax, ay) >= 28) gesture.locked = ax >= ay ? "h" : "v";
+    else return;
   }
   if (gesture.locked !== "h") return;
   if (event.cancelable) event.preventDefault();
@@ -570,7 +584,9 @@ function finishSwipe() {
     return;
   }
   const dir = dx < 0 ? 1 : -1;
-  if (!moveQuestion(dir)) {
+  const moved = moveQuestion(dir);
+  if (moved === "stay") return;
+  if (!moved) {
     springBack(dir > 0 ? -16 : 16);
     return;
   }
@@ -633,10 +649,78 @@ function gradeCurrent() {
   record.questions[question.id] = question;
   const summary = scorePaper(bank.byId, { ids: record.ids, picks: record.picks });
   Object.assign(record, { correct: summary.correct, wrong: summary.wrong, blank: summary.blank, pending: summary.pending, score: summary.score });
+  rememberPraise(session, question, status);
   save();
   render();
+  scrollResultIntoView();
+}
+
+const PRAISE_RIGHT = [
+  "润政太棒了",
+  "做对了一道题",
+  "润政，这题稳稳的",
+  "漂亮，又拿下一题",
+  "思路很清楚",
+  "润政继续保持",
+  "答得真好",
+  "这题难不倒你"
+];
+const PRAISE_WRONG = [
+  "再接再厉，不用气馈",
+  "没关系，再接再厉，不用气馈",
+  "这题先记下，不用气馈",
+  "看完解析就好，再接再厉"
+];
+const praiseCursor = { right: 0, wrong: 0 };
+
+function nextPraise(status) {
+  const lines = status === "right" ? PRAISE_RIGHT : PRAISE_WRONG;
+  const line = lines[praiseCursor[status] % lines.length];
+  praiseCursor[status] += 1;
+  return line;
+}
+
+function rememberPraise(box, question, status) {
+  if (!box || !question || (status !== "right" && status !== "wrong")) return;
+  box.praise ||= {};
+  if (!box.praise[question.id]) box.praise[question.id] = nextPraise(status);
+}
+
+function scrollResultIntoView() {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   document.querySelector(".practice-card .result")?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+}
+
+function revealTrain() {
+  const paper = state.paper;
+  const question = currentQuestion();
+  if (!paper || paper.kind !== "train" || paper.submittedAt || !question) return;
+  paper.revealed ||= {};
+  const picked = paper.picks[question.id] || [];
+  if (!picked.length) { toast("请先选择答案"); return; }
+  if (paper.revealed[question.id]) return;
+  paper.revealed[question.id] = true;
+  rememberPraise(paper, question, submissionStatus(question, picked));
+  save();
+  render();
+  scrollResultIntoView();
+}
+
+function revealMultiInsteadOfLeaving() {
+  const question = currentQuestion();
+  if (!question || question.type !== "multiple") return false;
+  if (route === "practice" && state.practice && !state.practice.revealed[question.id] && (state.practice.picks[question.id] || []).length) {
+    gradeCurrent();
+    return true;
+  }
+  if (route === "take" && state.paper?.kind === "train" && !state.paper.submittedAt) {
+    state.paper.revealed ||= {};
+    if (!state.paper.revealed[question.id] && (state.paper.picks[question.id] || []).length) {
+      revealTrain();
+      return true;
+    }
+  }
+  return false;
 }
 
 function readDraftInputs() {
@@ -666,6 +750,8 @@ function startPaper(kind) {
     index: 0,
     picks: {},
     marked: {},
+    revealed: {},
+    praise: {},
     startedAt: now,
     deadline: minutes ? now + minutes * 60000 : null,
     minutes,
@@ -722,14 +808,17 @@ function setPick(letter) {
   const paper = route === "take" ? state.paper : null;
   const question = currentQuestion();
   if (!question) return;
-  if (session?.revealed[question.id]) return;
+  if (session?.revealed[question.id] || paper?.revealed?.[question.id]) return;
+  if (!session && !paper) return;
   const target = session ? session.picks : paper.picks;
   const current = new Set(target[question.id] || []);
   if (question.type === "multiple") current.has(letter) ? current.delete(letter) : current.add(letter);
   else { current.clear(); current.add(letter); }
   target[question.id] = [...current].sort();
-  save();
-  render();
+  const instant = question.type !== "multiple" && (session || paper?.kind === "train");
+  if (!instant) { save(); render(); return; }
+  if (session) gradeCurrent();
+  else revealTrain();
 }
 
 function speak(question = currentQuestion()) {
@@ -776,10 +865,12 @@ function onClick(event) {
   }
   if (act === "pick") { setPick(node.dataset.letter); return; }
   if (act === "confirm") { gradeCurrent(); return; }
+  if (act === "reveal-train") { revealTrain(); return; }
   if (act === "retry") {
     const question = currentQuestion();
     delete state.practice.revealed[question.id];
     delete state.practice.picks[question.id];
+    if (state.practice.praise) delete state.practice.praise[question.id];
     save(); render(); return;
   }
   if (act === "step") { moveQuestion(Number(node.dataset.dir)); return; }
